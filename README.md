@@ -1,4 +1,4 @@
-# Lab 187 - Trabalhando com o AWS CloudTrail
+# Lab 24 - Lab 187 - Trabalhando com o AWS CloudTrail
 
 Documentação do laboratório prático **Trabalhando com o AWS CloudTrail**, realizado durante o programa **AWS re/Start** em parceria com a **Escola da Nuvem**.
 
@@ -48,7 +48,7 @@ O incidente foi totalmente contido e documentado:
 ![Terminal SSH mostrando remediação na EC2](images/03_ec2_remediation_ssh_and_userdel.png)
 
 #### Site do Café restaurado com as imagens originais
-![Site do Café restaurado](images/04_cafe_site_restored_and_iam_cleanup.jpg)
+![Site do Café restaurado](images/04_cafe_site_restored_and_iam_cleanup.png)
 
 ## 6. Aprendizados
 
