@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 187 - Trabalhando com o AWS CloudTrail</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <span class="lab-tag">AWS re/Start - Escola da Nuvem | Lab 187</span>
+      <h1>Trabalhando com o AWS CloudTrail</h1>
+      <p class="subtitle">Auditoria e investigação de segurança na AWS utilizando AWS CloudTrail, Amazon S3, AWS CLI e Amazon Athena para identificar invasão em instância EC2, remover usuário malicioso no Linux/IAM e endurecer o acesso SSH e Security Group.</p>
+    </div>
+  </header>
+<br>
+  <main class="container">
+    <section>
+      <h2>Objetivo</h2>
+      <p>Configurar auditoria de APIs com AWS CloudTrail, investigar uma alteração indevida no Security Group utilizando logs no S3, AWS CLI e consultas SQL no Amazon Athena, e executar a contenção completa da invasão na instância EC2 e no AWS IAM.</p>
+    </section>
+
+    <section>
+      <h2>Serviços AWS Utilizados</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <h3>AWS CloudTrail</h3>
+          <p>Trilha multi-região <code>monitor</code> registrando eventos e chamadas de API da conta AWS.</p>
+        </div>
+        <div class="service-card">
+          <h3>Amazon Athena</h3>
+          <p>Consultas SQL sobre a tabela <code>cloudtrail_logs_monitoring1707</code> diretamente no Amazon S3.</p>
+        </div>
+        <div class="service-card">
+          <h3>Amazon EC2 e S3</h3>
+          <p>Instância <code>Café Web Server</code> remediada via SSH e bucket <code>monitoring1707</code> para retenção dos logs.</p>
+        </div>
+        <div class="service-card">
+          <h3>AWS IAM e KMS</h3>
+          <p>Criptografia dos logs e remoção definitiva do usuário comprometido (<code>chaos</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Arquitetura e Fluxo de Investigação</h2>
+      <ul>
+        <li><strong>Coleta contínua:</strong> Todas as chamadas de API na conta AWS são registradas pela trilha <code>monitor</code> e armazenadas em formato JSON compactado no bucket <code>monitoring1707</code>.</li>
+        <li><strong>Análise estruturada:</strong> O Amazon Athena interpreta os arquivos JSON no S3 sem movimentação de dados, permitindo filtrar ações por serviço (<code>ec2.amazonaws.com</code>) e usuário.</li>
+        <li><strong>Resposta ao incidente:</strong> Identificada a brecha, a conta maliciosa é encerrada no Linux e no IAM, o acesso SSH é endurecido e a regra <code>0.0.0.0/0</code> é removida do Security Group.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Configurações Importantes</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Recurso / Comando</th>
+              <th>Configuração / Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Auditoria</td>
+              <td><code>monitor</code> / <code>monitoring1707</code></td>
+              <td>Trilha multi-região no CloudTrail gravando logs criptografados no S3</td>
+            </tr>
+            <tr>
+              <td>Investigação</td>
+              <td><code>cloudtrail_logs_monitoring1707</code></td>
+              <td>Consulta SQL no Athena filtrando <code>eventsource = 'ec2.amazonaws.com'</code></td>
+            </tr>
+            <tr>
+              <td>Contenção SO</td>
+              <td><code>kill -9</code> / <code>userdel -r</code></td>
+              <td>Encerramento das sessões (<code>38431</code> e <code>38440</code>) e exclusão do <code>chaos-user</code></td>
+            </tr>
+            <tr>
+              <td>Hardening SSH</td>
+              <td><code>/etc/ssh/sshd_config</code></td>
+              <td>Desativação de <code>PasswordAuthentication yes</code> e reinício do serviço <code>sshd</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Etapas Realizadas e Resultados</h2>
+      <ol>
+        <li><strong>Criação do Trail:</strong> Ativação da trilha <code>monitor</code> em <code>US West (Oregon)</code> com envio de logs para o bucket S3.</li>
+        <li><strong>Análise de Logs:</strong> Inspeção com <code>grep</code>, <code>aws cloudtrail lookup-events</code> e consultas SQL no Amazon Athena.</li>
+        <li><strong>Remediação no EC2:</strong> Remoção do <code>chaos-user</code>, bloqueio de login por senha no SSH e restauração de <code>Coffee-and-Pastries.jpg</code>.</li>
+        <li><strong>Limpeza de Segurança:</strong> Exclusão da regra aberta na porta 22 e remoção do usuário IAM <code>chaos</code>.</li>
+      </ol>
+    </section>
+
+    <section class="flashcards-section">
+      <h2>Flashcards de Revisão</h2>
+      <div class="flashcard-box">
+        <div class="flashcard-counter" id="card-counter">Cartão 1 de 8</div>
+        <div class="flashcard-question" id="card-question"></div>
+        <div class="flashcard-answer" id="card-answer"></div>
+        <div class="flashcard-controls">
+          <button type="button" id="prev-btn">Anterior</button>
+          <button type="button" class="primary-btn" id="toggle-btn">Mostrar resposta</button>
+          <button type="button" id="next-btn">Próximo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Documentação técnica desenvolvida por <strong>Bruno Carvalho</strong> - Programa AWS re/Start (Escola da Nuvem).</p>
+      <p><a href="https://github.com/brunogacarvalho/lab-187-trabalhando-com-aws-cloudtrail" target="_blank" rel="noopener">Repositório no GitHub</a> | <a href="https://brunogacarvalho.github.io/aws-indice-labs/" target="_blank" rel="noopener">Catálogo de Laboratórios</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const flashcards = [
+      {
+        q: "Qual é o principal objetivo do AWS CloudTrail?",
+        a: "Registrar e auditar chamadas de API e atividades de gerenciamento realizadas na conta AWS, informando quem fez o quê, quando e de qual endereço IP."
+      },
+      {
+        q: "Por que usar o Amazon Athena para investigar logs do CloudTrail em vez de apenas grep no terminal?",
+        a: "Porque o Athena permite executar consultas SQL padrão diretamente sobre os arquivos JSON compactados no S3, agilizando buscas complexas em grandes volumes de logs."
+      },
+      {
+        q: "Qual evento do CloudTrail indica que alguém abriu uma porta de entrada em um Security Group?",
+        a: "AuthorizeSecurityGroupIngress, pertencente ao serviço ec2.amazonaws.com."
+      },
+      {
+        q: "Qual é o risco de deixar uma regra SSH (porta 22) configurada com origem 0.0.0.0/0?",
+        a: "Ela expõe o acesso administrativo da instância EC2 para qualquer endereço IP na internet, facilitando tentativas de invasão."
+      },
+      {
+        q: "Por que o comando userdel -r chaos-user falha quando o usuário ainda tem sessão ativa?",
+        a: "Porque o Linux impede a remoção de uma conta enquanto existem processos em execução vinculados a ela; é necessário encerrá-los antes (por exemplo, com kill -9)."
+      },
+      {
+        q: "Qual parâmetro no /etc/ssh/sshd_config impede logins por senha e exige uso de chave SSH?",
+        a: "PasswordAuthentication no (seguido da reinicialização do serviço sshd)."
+      },
+      {
+        q: "Qual comando da AWS CLI permite pesquisar eventos recentes do CloudTrail diretamente pela linha de comando?",
+        a: "aws cloudtrail lookup-events (permitindo filtros por EventName ou ResourceType)."
+      },
+      {
+        q: "Por que o campo useridentity é tratado como struct na tabela do Amazon Athena?",
+        a: "Porque no JSON original do CloudTrail ele contém um objeto aninhado com múltiplos campos, permitindo consultas como useridentity.userName."
+      }
+    ];
+
+    let currentIndex = 0;
+    const counterEl = document.getElementById("card-counter");
+    const questionEl = document.getElementById("card-question");
+    const answerEl = document.getElementById("card-answer");
+    const toggleBtn = document.getElementById("toggle-btn");
+
+    function renderCard() {
+      const card = flashcards[currentIndex];
+      counterEl.textContent = `Cartão ${currentIndex + 1} de ${flashcards.length}`;
+      questionEl.textContent = card.q;
+      answerEl.textContent = card.a;
+      answerEl.classList.remove("visible");
+      toggleBtn.textContent = "Mostrar resposta";
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      const isVisible = answerEl.classList.toggle("visible");
+      toggleBtn.textContent = isVisible ? "Ocultar resposta" : "Mostrar resposta";
+    });
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+      renderCard();
+    });
+
+    document.getElementById("next-btn").addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % flashcards.length;
+      renderCard();
+    });
+
+    renderCard();
+  </script>
+</body>
+</html>
